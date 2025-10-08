@@ -127,7 +127,6 @@ O projeto possui sistema de login simples com sessão persistente via `session_s
 /.streamlit/session.json
 /__pycache__/
 .env
-/backup.py
 ```
 
 ---
