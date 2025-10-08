@@ -1,0 +1,5 @@
+/.streamlit/secrets.toml
+/.streamlit/session.json
+/__pycache__
+.env
+backup.py
