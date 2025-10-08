@@ -24,9 +24,9 @@ col1,col2,col3 = st.columns([2,0.2,3])
 
 with col1:
     st.write('')
-    st.write('')
+    
     with st.container(border=True):
-        st.write('Datas de pagamento')
+        st.markdown('### Datas de Pagamento:')
         qtde_datas = st.number_input('Quantidade de datas',min_value=0)
         for n in range(qtde_datas):
             st.date_input('Data:',key=f'data_{n}',format="DD/MM/YYYY")
@@ -41,11 +41,12 @@ with col1:
 with col3:
     response = supabase.table('data_pagamentos').select('*').execute()
     st.write('')
-    
-    st.markdown('### Datas Cadastradas:')
-    for row in response.data:
-        with st.container(border=True):
-            data_de_pagamento = datetime.strptime(row['data_pagamento'],'%Y-%m-%d').date()
-            # Formata para dd-mm-yyyy para exibir no site
-            data_formatada = data_de_pagamento.strftime('%d-%m-%Y')
-            st.write(data_formatada)
+    with st.container(border=True):
+        st.markdown('### Dias para Pagamentos Cadastrados:')
+        for row in response.data:
+            with st.container(border=True):
+                data_de_pagamento = datetime.strptime(row['data_pagamento'],'%Y-%m-%d').date()
+                # Formata para dd-mm-yyyy para exibir no site
+                data_formatada = data_de_pagamento.strftime('%d-%m-%Y')
+                data_formatada = data_formatada.split('-')[0]
+                st.write(data_formatada)

@@ -18,8 +18,12 @@ key = os.environ.get("SUPABASE_KEY")
 supabase: Client = create_client(url, key)
 
 with st.sidebar:
+    st.markdown('### Menu')
     st.page_link('pages/boletos.py',label='Boletos')
     st.page_link('pages/cadastro_data_pagamentos.py',label='Cadastro Pagamentos')
+    st.write('')
+    st.markdown('### Filtros')
+    filtro = st.multiselect('Filtro boletos:',['Pago','Pendente'],key='filtro',max_selections=1)
 
 st.title('Dashboard')
 
@@ -66,34 +70,69 @@ with col1:
 
 with col2:
     with st.container(border=True):
-        # response = supabase.table('boletos').select('*').execute()
-        n_key = 1
-        pagina_atual = st.session_state.get('pagina', 0)
-        tamanho_pagina = 5
-        inicio = pagina_atual * tamanho_pagina
-        fim = inicio + tamanho_pagina
-        rows = response2.data
-        # Cabeçalho com paginação
-        st.markdown(f"#### 📄 Página {pagina_atual + 1}")
-        # Supondo que 'rows' seja sua lista de resultados:
-        for i in range(inicio, min(fim, len(rows))):
-            row = response2.data[i]
-            with st.container(border=True):
-                col1,col2 = st.columns([2,0.5])
-                with col1:
-                    st.write(f'ID: {row['id']}')
-                    st.write(f'NOME: {row['nome']}')
-                    st.write(f'Codigo de Barras: {row['codigo_barras']}')
-                    st.write(f'Data de Vencimento: {row['data_vencimento']}')
-                    st.write(f'Data de Pagamento: {row['data_pagamento']}')
-                    id = row['id']
-                with col2:
-                    if row['data_pagamento'] == None:
-                        if st.button('Pago',key=f'boleto_pago{n_key}'):
+        if not filtro:
+            # response = supabase.table('boletos').select('*').execute()
+            n_key = 1
+            pagina_atual = st.session_state.get('pagina', 0)
+            tamanho_pagina = 5
+            inicio = pagina_atual * tamanho_pagina
+            fim = inicio + tamanho_pagina
+            rows = response2.data
+            # Cabeçalho com paginação
+            st.markdown(f"#### 📄 Página {pagina_atual + 1}")
+            # Supondo que 'rows' seja sua lista de resultados:
+            for i in range(inicio, min(fim, len(rows))):
+                row = response2.data[i]
+                with st.container(border=True):
+                    col1,col2 = st.columns([2,0.5])
+                    with col1:
+                        st.write(f'ID: {row['id']}')
+                        st.write(f'NOME: {row['nome']}')
+                        st.write(f'Codigo de Barras: {row['codigo_barras']}')
+                        st.write(f'Data de Vencimento: {row['data_vencimento']}')
+                        st.write(f'Data de Pagamento: {row['data_pagamento']}')
+                        id = row['id']
+                    with col2:
+                        if row['data_pagamento'] == None:
+                            if st.button('Pago',key=f'boleto_pago{n_key}'):
 
-                                    supabase.table('boletos').update({'data_pagamento': str(date.today())}).eq('id',id).execute()
-                    
-            n_key +=1
+                                        supabase.table('boletos').update({'data_pagamento': str(date.today())}).eq('id',id).execute()
+                                        supabase.table('boletos').update({'pago': 'pago' }).eq('id',id).execute()
+                                        st.rerun()
+                        
+                n_key +=1
+        else:
+            response2 = supabase.table('boletos').select('*').eq('pago',filtro[0].lower()).execute()
+            n_key = 1
+            pagina_atual = st.session_state.get('pagina', 0)
+            tamanho_pagina = 5
+            inicio = pagina_atual * tamanho_pagina
+            fim = inicio + tamanho_pagina
+            rows = response2.data
+            # Cabeçalho com paginação
+            st.markdown(f"#### 📄 Página {pagina_atual + 1}")
+            # Supondo que 'rows' seja sua lista de resultados:
+            for i in range(inicio, min(fim, len(rows))):
+                row = response2.data[i]
+                with st.container(border=True):
+                    col1,col2 = st.columns([2,0.5])
+                    with col1:
+                        st.write(f'ID: {row['id']}')
+                        st.write(f'NOME: {row['nome']}')
+                        st.write(f'Codigo de Barras: {row['codigo_barras']}')
+                        st.write(f'Data de Vencimento: {row['data_vencimento']}')
+                        st.write(f'Data de Pagamento: {row['data_pagamento']}')
+                        id = row['id']
+                    with col2:
+                        if row['data_pagamento'] == None:
+                            if st.button('Pago',key=f'boleto_pago{n_key}'):
+
+                                        supabase.table('boletos').update({'data_pagamento': str(date.today())}).eq('id',id).execute()
+                                        supabase.table('boletos').update({'pago': 'pago' }).eq('id',id).execute()
+                                        st.rerun()
+                        
+                n_key +=1
+            
 
 
 

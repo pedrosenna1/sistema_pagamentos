@@ -32,14 +32,17 @@ autenticar_usuario()
 col1,col2,col3 = st.columns([1,1,1])
 with col2:
     with st.form('boletos',clear_on_submit=True):
+        colt1,colt2,colt3 = st.columns([1,2,0.3])
+        with colt2:
+            st.markdown('<b> Formulario de cadastro</b>',unsafe_allow_html=True)
         nome = st.text_input('Nome:',key='nome_boleto')
         codigo_barras = st.text_input('Codigo de Barras:',key='barras')
         data_vencimento = st.date_input('Data de Vencimento:',format='DD/MM/YYYY')
         st.write('')
         if st.form_submit_button('Cadastrar',type='primary'):
             supabase.table('boletos').insert({
-                "nome": nome,
-                "codigo_barras": codigo_barras,
+                "nome": nome.strip(),
+                "codigo_barras": codigo_barras.strip(),
                 "data_vencimento": str(data_vencimento)
             }).execute()
 
@@ -70,6 +73,7 @@ with st.container(border=True):
                     if st.button('Pago',key=f'boleto_pago{n_key}',type='primary'):
 
                         supabase.table('boletos').update({'data_pagamento': str(date.today())}).eq('id',id).execute()
+                        supabase.table('boletos').update({'pago': 'pago' }).eq('id',id).execute()
                         st.rerun()
 
                     if st.button('Excluir',key=f'excluir{n_key}',type='primary'):
