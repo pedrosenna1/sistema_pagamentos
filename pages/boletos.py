@@ -6,6 +6,30 @@ import os
 from dotenv import load_dotenv
 from datetime import date
 
+st.markdown("""
+<style>
+/* Impede inputs de ficarem espremidos */
+.stTextInput, .stDateInput {
+    width: 100% !important;
+}
+
+/* Botão largo e responsivo */
+.stButton button {
+    width: 100%;
+    padding: 0.5em 1em;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+/* Em telas menores: centraliza tudo */
+@media screen and (max-width: 768px) {
+    .block-container .stColumns {
+        flex-direction: column !important;
+        gap: 1rem;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
 
 with st.sidebar:
     st.page_link('pages/cadastro_data_pagamentos.py',label='Cadastro Pagamentos')
