@@ -41,11 +41,38 @@ def autenticar_usuario(exibir_logout=True, pagina_login="login.py"):
 
     with col3:
         col1,col2,col3 = st.columns([5,3,1.8])
-        with col3:
-        # 5️⃣ Botão único de logout, 100% manual
-            if st.button("Logout",type='primary'):
-                clear_session()  # apaga o JSON
-                for key in ["authentication_status", "username", "name", "logout"]:
-                    st.session_state.pop(key, None)
-                # força reexecução e volta ao login
-                st.switch_page("login.py")
+        if exibir_logout:
+            with col3:
+                st.markdown("""
+            <style>
+            /* Impede o texto do botão de quebrar e mantém responsivo */
+            .stButton button {
+                white-space: nowrap !important;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                padding: 0.4em 1em !important;
+                min-width: 90px !important;
+                font-weight: 600;
+                border-radius: 8px !important;
+            }
+
+            /* Em telas pequenas, o botão ocupa largura total */
+            @media only screen and (max-width: 768px) {
+                .block-container .stColumns {
+                    flex-direction: column !important;
+                    gap: 1rem;
+                }
+                .stButton button {
+                    width: 100% !important;
+                }
+            }
+            </style>
+            """, unsafe_allow_html=True)
+
+            # 5️⃣ Botão único de logout, 100% manual
+                if st.button("Logout",type='primary'):
+                    clear_session()  # apaga o JSON
+                    for key in ["authentication_status", "username", "name", "logout"]:
+                        st.session_state.pop(key, None)
+                    # força reexecução e volta ao login
+                    st.switch_page("login.py")
